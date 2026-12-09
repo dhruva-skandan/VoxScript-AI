@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxScript – speak in Hindi, English or both</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#141d31;--ink:#edf2ff;--muted:#9caec9;--line:#293650;--teal:#8275ff;--live:#54e0c0;--danger:#ff879d;--serif:system-ui;--sans:system-ui}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% 0,#20234a 0,transparent 45%),var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.shell{max-width:1440px;margin:auto;padding:28px 36px 60px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:22px}.brand{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:750}.logo{background:linear-gradient(135deg,#9a83ff,#6251e8);border-radius:12px;padding:8px 12px;color:white}.tag{color:#a6b5d0;font-size:12px;letter-spacing:1px}.hero{padding:32px 0 22px}h1{font-size:34px;letter-spacing:-1.5px;margin:5px 0}h2{font-size:19px;margin:0 0 5px}.sub,.muted{color:var(--muted);margin:0 0 20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}.stat,.stage,.history{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}.stat strong{display:block;font-size:30px;letter-spacing:-1px}.stat small{color:var(--muted)}main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:24px;align-items:start}.transcript{min-height:180px;background:#0d1526;border:1px solid var(--line);border-radius:12px;padding:20px;font-size:19px;overflow-wrap:anywhere;white-space:pre-wrap}.transcript .draft,.transcript.empty{color:var(--muted)}.transcript.empty{font-size:14px}.controls{display:flex;gap:16px;align-items:center;margin:20px 0}button,select,input,textarea{font:inherit;color:var(--ink);background:#1c2840;border:1px solid var(--line);border-radius:9px;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#a99aff}button:disabled{opacity:.5;cursor:wait}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--live);outline-offset:3px}#mic{width:64px;height:64px;border:0;border-radius:50%;background:linear-gradient(135deg,#9a83ff,#6554ec);display:grid;place-items:center;flex:none;color:white}#mic.on{background:#54e0c0;color:#10231e;box-shadow:0 0 0 calc(5px + var(--lvl,0)*16px) #54e0c030}.status{color:var(--muted)}select{display:block;width:100%;margin:6px 0 16px}.bar{display:flex;gap:8px;margin:18px 0}.bar input{min-width:0;flex:1}.primary{background:#7765ed;color:white;border:0}.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.item{border:1px solid var(--line);background:#10192b;border-radius:12px;padding:16px}.meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.acts{display:flex;gap:7px;flex-wrap:wrap}.acts button{font-size:12px}.del,.err{color:var(--danger)}textarea{width:100%;min-height:90px}.empty-h{padding:30px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}.wave{height:60px;display:flex;align-items:center;justify-content:center;gap:4px;background:#10192b;border-radius:10px}.wave i{width:4px;border-radius:8px;background:#7765ed;height:5px;transition:height .1s}.tools{display:flex;gap:8px;flex-wrap:wrap}.err{min-height:1.4em;margin-top:10px}.foot{color:var(--muted);font-size:12px;margin-top:24px} @media(max-width:800px){.shell{padding:18px}main{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}h1{font-size:28px}header .tag{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell"><header><div class="brand"><span class="logo">▥</span> VoxScript <span style="color:#a99aff">AI</span></div><span class="tag">MULTILINGUAL VOICE WORKSPACE</span></header>
+<div class="hero"><div class="tag">YOUR VOICE, IN WRITING</div><h1>Transcription studio</h1><p class="muted">Capture conversations, refine your words and keep every idea within reach.</p></div>
+<div class="stats"><div class="stat"><small>Saved transcripts</small><strong id="count">—</strong><small>All saved entries</small></div><div class="stat"><small>Session time</small><strong id="timer">00:00</strong><small>Current recording</small></div><div class="stat"><small>Language modes</small><strong>3</strong><small>English · Hindi · Auto</small></div></div><main>
+ <section class="stage" aria-label="Record">
+  <h2>Live studio</h2>
+  <p class="sub">Speak in Hindi, English or a mix. Pause and it saves.</p>
+  <p id="transcript" class="transcript empty" aria-live="polite">Press the mic and start talking.</p>
+  <div class="wave" id="wave" aria-hidden="true"></div><div class="controls">
+   <button id="mic" aria-label="Start recording"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
+   <span id="status" class="status">Ready</span>
+  </div>
+  <label>Language<br>
+   <select id="lang"><option value="auto">Auto-detect (Hindi + English)</option><option value="hi">Hindi</option><option value="en">English</option></select>
+  </label>
+  <div class="tools"><button id="copyLive">Copy text</button><button id="downloadLive">Download TXT</button></div><div id="err" class="err" role="alert"></div>
+ </section>
+
+ <section class="history" aria-label="History"><h2>Transcript library</h2><p class="muted">Search, edit and export your saved conversations.</p>
+  <div class="bar">
+   <input id="search" type="search" placeholder="Search transcriptions" aria-label="Search transcriptions">
+   <button class="primary" id="add">New entry</button>
+  </div>
+  <ul id="list" class="list"></ul>
+ </section>
+</main><div class="foot">VoxScript AI · Powered by Faster-Whisper · Audio processed by your application server</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = '/api/transcriptions';
+let startedAt=0;
+const bars=Array.from({length:40},()=>{const b=document.createElement('i');$('wave').append(b);return b;});
+function showLevel(level){bars.forEach((b,i)=>b.style.height=(5+Math.min(1,level)*48*(.25+.75*Math.abs(Math.sin(i*1.7+performance.now()/180))))+'px');}
+setInterval(()=>{if(recording && startedAt){const n=Math.floor((Date.now()-startedAt)/1000);$('timer').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}else showLevel(0);},250);
+function downloadText(text){if(!text.trim())return;const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='voxscript-transcript.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function copyText(text){if(!text.trim())return;try{await navigator.clipboard.writeText(text);}catch(e){$('err').textContent='Clipboard unavailable.';}}
+$('copyLive').onclick=()=>copyText(finals.join(' '));
+$('downloadLive').onclick=()=>downloadText(finals.join(' '));
+
+let ws, ctx, stream, node, recording = false, finals = [];
+
+/* ---------- Audio capture: downsample to 16 kHz int16 in a worklet ---------- */
+const workletSrc = `
+class Down extends AudioWorkletProcessor{
+  constructor(){super();this.buf=[];this.pos=0;this.ratio=sampleRate/16000;this.acc=[]}
+  process(inputs){
+    const ch=inputs[0][0]; if(!ch) return true;
+    for(let i=0;i<ch.length;i++){
+      this.pos+=1;
+      if(this.pos>=this.ratio){this.pos-=this.ratio;this.acc.push(Math.max(-1,Math.min(1,ch[i])))}
+    }
+    if(this.acc.length>=1600){
+      const out=new Int16Array(this.acc.length);
+      for(let i=0;i<out.length;i++)out[i]=this.acc[i]*32767;
+      this.port.postMessage(out.buffer,[out.buffer]);this.acc=[];
+    }
+    return true;
+  }
+}
+registerProcessor('down',Down);`;
+
+let busy = false, stopping = false;
+function cleanup(){
+  if(node) node.port.onmessage = null;
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  if(ctx && ctx.state !== 'closed') ctx.close().catch(()=>{});
+  node=null; stream=null; ctx=null;
+}
+function reset(status){
+  cleanup(); recording=false; busy=false; stopping=false;
+  $('mic').disabled=false; $('lang').disabled=false;
+  $('mic').classList.remove('on'); $('mic').setAttribute('aria-label','Start recording');
+  $('status').textContent=status;
+}
+async function start(){
+  if(busy) return;
+  busy=true; $('mic').disabled=true; $('lang').disabled=true;
+  $('err').textContent=''; $('status').textContent='Connecting…';
+  try {
+    stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+    const proto=location.protocol==='https:'?'wss':'ws';
+    const socket=new WebSocket(`${proto}://${location.host}/ws/transcribe?language=${encodeURIComponent($('lang').value)}`);
+    ws=socket;
+    await new Promise((resolve,reject)=>{
+      socket.onopen=resolve; socket.onerror=()=>reject(new Error('WebSocket connection failed'));
+      socket.onclose=()=>reject(new Error('Connection closed'));
+    });
+    socket.onmessage=e=>onMsg(JSON.parse(e.data));
+    socket.onclose=()=>{if(ws===socket && busy){$('err').textContent='Connection closed before recording finished.'; reset('Disconnected');}};
+    ctx=new AudioContext();
+    const url=URL.createObjectURL(new Blob([workletSrc],{type:'application/javascript'}));
+    try {await ctx.audioWorklet.addModule(url);} finally {URL.revokeObjectURL(url);}
+    const src=ctx.createMediaStreamSource(stream);
+    node=new AudioWorkletNode(ctx,'down');
+    node.port.onmessage=e=>{
+      if(recording && socket.readyState===1) socket.send(e.data);
+      const a=new Int16Array(e.data); let sum=0; for(const v of a) sum+=v*v;
+      const level=Math.min(1,Math.sqrt(sum/a.length)/6000); $('mic').style.setProperty('--lvl',level); showLevel(level);
+    };
+    const gain=ctx.createGain(); gain.gain.value=0;
+    src.connect(node); node.connect(gain); gain.connect(ctx.destination);
+    await ctx.resume();
+    recording=true; startedAt=Date.now(); $('timer').textContent='00:00'; finals=[]; $('mic').disabled=false;
+    $('mic').classList.add('on'); $('mic').setAttribute('aria-label','Stop recording');
+    $('status').textContent='Listening…'; render('');
+  } catch(e){
+    $('err').textContent=e.message; reset('Error'); if(ws) ws.close();
+  }
+}
+function stop(){
+  if(!recording || stopping) return;
+  recording=false; stopping=true; cleanup(); $('mic').disabled=true;
+  $('status').textContent='Processing final audio…';
+  if(ws && ws.readyState===1) ws.send('flush');
+  else reset('Disconnected');
+}
+function onMsg(m){
+  if(m.type==='partial') render(m.text);
+  if(m.type==='final'){finals.push(m.text); render(''); loadList();}
+  if(m.type==='done'){render(''); reset(finals.length?'Saved':'No speech recognized'); if(ws) ws.close();}
+  if(m.type==='error'){$('err').textContent=m.text; reset('Error'); if(ws) ws.close();}
+}
+function render(draft){
+  const t=$('transcript');
+  t.className='transcript'+(finals.length||draft?'':' empty');
+  t.innerHTML='';
+  finals.forEach(f=>t.append(f+' '));
+  if(draft){const s=document.createElement('span');s.className='draft';s.textContent=draft;t.append(s)}
+  if(!finals.length&&!draft){t.textContent='Press the mic and start talking.'}
+}
+$('mic').onclick = () => recording ? stop() : start();
+
+/* ---------- CRUD dashboard ---------- */
+async function request(url, options){
+  const r=await fetch(url,options);
+  if(!r.ok) throw new Error('Request failed ('+r.status+'). Please try again.');
+  return r;
+}
+window.addEventListener('unhandledrejection', e=>{$('err').textContent=e.reason?.message || 'Request failed';});
+async function loadList(){
+  const q = $('search').value.trim();
+  const r = await request(`${api}?limit=100&q=${encodeURIComponent(q)}`);
+  const {items,total} = await r.json();
+  if(!q) $('count').textContent=total; else {fetch(api+'?limit=1').then(r=>r.json()).then(d=>$('count').textContent=d.total).catch(()=>{});}
+  const ul = $('list'); ul.innerHTML='';
+  if(!items.length){ ul.innerHTML='<li class="empty-h">No transcriptions yet. Record one, or add an entry by hand.</li>'; return; }
+  items.forEach(it => ul.append(row(it)));
+}
+function row(it){
+  const li=document.createElement('li'); li.className='item';
+  const when=new Date(it.created_at).toLocaleString();
+  li.innerHTML=`<div class="meta"><span>${when}</span><span>${''}</span>${it.duration_sec?`<span>${it.duration_sec}s</span>`:''}</div><p></p>
+   <div class="acts"><button class="edit">Edit</button><button class="copy">Copy</button><button class="export">TXT</button><button class="del">Delete</button></div>`;
+  li.querySelector('.meta span:nth-child(2)').textContent=it.language;
+   li.querySelector('p').textContent=it.text;
+  li.querySelector('.copy').onclick=()=>copyText(it.text);
+  li.querySelector('.export').onclick=()=>downloadText(it.text);
+  li.querySelector('.edit').onclick=()=>editRow(li,it);
+  li.querySelector('.del').onclick=async()=>{ if(confirm('Delete this transcription?')){ await request(`${api}/${it.id}`,{method:'DELETE'}); loadList(); } };
+  return li;
+}
+function editRow(li,it){
+  li.innerHTML=`<textarea aria-label="Transcription text"></textarea><div class="acts" style="margin-top:8px"><button class="save">Save changes</button><button class="cancel">Cancel</button></div>`;
+  const ta=li.querySelector('textarea'); ta.value=it.text; ta.focus();
+  li.querySelector('.cancel').onclick=loadList;
+  li.querySelector('.save').onclick=async()=>{
+    const text=ta.value.trim(); if(!text) return;
+    await request(`${api}/${it.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}); loadList();
+  };
+}
+$('add').onclick=()=>{
+  const li=document.createElement('li'); li.className='item';
+  li.innerHTML=`<textarea aria-label="New transcription text" placeholder="Type or paste text"></textarea><div class="acts" style="margin-top:8px"><button class="save">Add entry</button><button class="cancel">Cancel</button></div>`;
+  $('list').prepend(li); li.querySelector('textarea').focus();
+  li.querySelector('.cancel').onclick=loadList;
+  li.querySelector('.save').onclick=async()=>{
+    const text=li.querySelector('textarea').value.trim(); if(!text) return;
+    await request(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:'manual'})}); loadList();
+  };
+};
+let t; $('search').oninput=()=>{clearTimeout(t);t=setTimeout(loadList,250)};
+loadList();
+</script>
+</body>
+</html>

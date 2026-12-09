@@ -49,7 +49,11 @@ def transcribe(pcm16: bytes, language: str = "auto"):
             "Python, FastAPI, VoxScript, "
             "artificial intelligence, machine learning."
         ),
-        "hi": None,
+        "hi":(
+            "नमस्ते। आप कैसे हैं? "
+            "आज मौसम बहुत अच्छा है। "
+            "मुझे हिंदी भाषा बोलना पसंद है।"
+        ),
         "auto": (
             "आज हमारी project meeting है। "
             "हमें assignment complete करना है। "

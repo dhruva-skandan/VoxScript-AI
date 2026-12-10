@@ -280,3 +280,12 @@ def test_silent_audio(client, monkeypatch):
     response = client.get(API)
 
     assert response.json()["total"] == 0
+
+
+def test_oversized_audio_frame(client):
+    from starlette.websockets import WebSocketDisconnect
+    with client.websocket_connect("/ws/transcribe?language=en") as ws:
+        ws.send_bytes(b"\x00" * (main.MAX_FRAME_BYTES + 2))
+        with pytest.raises(WebSocketDisconnect) as exc:
+            ws.receive_json()
+        assert exc.value.code == 1009

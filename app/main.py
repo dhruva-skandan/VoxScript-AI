@@ -19,6 +19,7 @@ app = FastAPI(title="VoxScript")
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 SAMPLE_RATE = 16000
+MAX_FRAME_BYTES = SAMPLE_RATE * 2 * 2  # at most two seconds of PCM per frame
 PARTIAL_EVERY_S = 8.0     # how often to refresh the live draft
 SILENCE_END_S = 2.0       # pause that closes an utterance
 MAX_UTTERANCE_S = 20      # force-close very long utterances
@@ -150,6 +151,9 @@ async def ws_transcribe(ws: WebSocket, language: str = "auto"):
             chunk = msg.get("bytes")
             if not chunk:
                 continue
+            if len(chunk) > MAX_FRAME_BYTES:
+                await ws.close(code=1009)
+                return
             dur = len(chunk) / 2 / SAMPLE_RATE
             if len(chunk) % 2:
                 continue

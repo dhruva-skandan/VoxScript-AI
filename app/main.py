@@ -39,6 +39,12 @@ def get_db():
         db.close()
 
 
+# ---------- Health Check ----------
+@app.get("/api/health")
+def health_check():
+    return {"status": "healthy", "service": "VoxScript AI"}
+
+
 # ---------- CRUD ----------
 class TranscriptionIn(BaseModel):
     text: str = Field(min_length=1, max_length=20000)

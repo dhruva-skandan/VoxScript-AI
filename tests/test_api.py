@@ -280,3 +280,19 @@ def test_silent_audio(client, monkeypatch):
     response = client.get(API)
 
     assert response.json()["total"] == 0
+
+
+@pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 201}, {"offset": -1}])
+def test_invalid_pagination(client, params):
+    assert client.get(API, params=params).status_code == 422
+
+
+def test_blank_update_preserves_original(client):
+    item = create_entry(client)
+    url = f"{API}/{item['id']}"
+    assert client.put(url, json={"text": "   "}).status_code == 422
+    assert client.get(url).json()["text"] == item["text"]
+
+
+def test_delete_missing_transcript(client):
+    assert client.delete(f"{API}/99999").status_code == 404

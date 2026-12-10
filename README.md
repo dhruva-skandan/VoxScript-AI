@@ -314,7 +314,17 @@ It does not represent speech recognition accuracy.
   benchmarked using Word Error Rate.
 - Some backend statements remain uncovered by tests.
 - FastAPI startup event deprecation warnings remain.
-- Production deployment and Docker verification are pending.
+- Docker verification is pending; free Render hosting can have cold starts and ephemeral SQLite storage.
+
+### Render deployment
+
+- Runtime: Python; branch: main.
+- Build: `pip install -r requirements.txt`.
+- Start: `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- Environment: `WHISPER_MODEL=tiny`, `WHISPER_DEVICE=cpu`, `WHISPER_COMPUTE=int8`.
+- Live demo: https://voxscript-ai-1-0xsy.onrender.com
+
+Free hosting may sleep when idle. SQLite files on ephemeral storage can be lost on restart or redeployment. The tiny model reduces resource requirements but may reduce accuracy. The public demo has no user authentication; avoid sensitive recordings.
 
 ## 14. Future Enhancements
 

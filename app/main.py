@@ -128,7 +128,12 @@ async def ws_transcribe(ws: WebSocket, language: str = "auto"):
         heard_speech, silence_s, since_partial = False, 0.0, 0.0
         if not had_speech or len(pcm) < SAMPLE_RATE * 0.6 * 2:
             return
-        text, lang = await run(pcm)
+        try:
+            text, lang = await run(pcm)
+        except Exception:
+            log.exception("final transcription inference failed")
+            await ws.send_json({"type": "error", "text": "Transcription failed. Please record again."})
+            return
         if not text:
             return
         with SessionLocal() as db:

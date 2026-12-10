@@ -280,3 +280,15 @@ def test_silent_audio(client, monkeypatch):
     response = client.get(API)
 
     assert response.json()["total"] == 0
+
+
+def test_final_inference_failure(client, monkeypatch):
+    def fail(*args):
+        raise RuntimeError("model unavailable")
+    monkeypatch.setattr(main.stt, "transcribe", fail)
+    with client.websocket_connect("/ws/transcribe?language=en") as ws:
+        ws.send_bytes(np.full(16000, 1000, dtype=np.int16).tobytes())
+        ws.send_text("flush")
+        assert ws.receive_json()["type"] == "error"
+        assert ws.receive_json()["type"] == "done"
+    assert client.get(API).json()["total"] == 0
